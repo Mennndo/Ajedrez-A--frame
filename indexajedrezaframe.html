@@ -1,0 +1,103 @@
+<html>
+  <head>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  </head>
+  <body>
+    <a-scene shadow="type: pcfsoft">
+
+      <!-- Cámara -->
+      <a-entity id="rig" position="0 1.6 8">
+        <a-entity camera wasd-controls look-controls></a-entity>
+      </a-entity>
+
+      <!-- Iluminación -->
+      <a-light type="ambient" color="#cccccc" intensity="0.6"></a-light>
+      <a-light type="directional" position="5 10 5" intensity="1" castShadow="true"></a-light>
+
+      <!-- Cielo -->
+      <a-sky color="#d0eaff"></a-sky>
+
+      <!-- Tablero -->
+      <a-entity id="tablero">
+        <script>
+          AFRAME.registerComponent('crear-tablero', {
+            init: function () {
+              const tablero = this.el;
+              for (let x = 0; x < 8; x++) {
+                for (let z = 0; z < 8; z++) {
+                  const casilla = document.createElement('a-plane');
+                  casilla.setAttribute('position', `${x - 3.5} 0 ${z - 3.5}`);
+                  casilla.setAttribute('rotation', '-90 0 0');
+                  casilla.setAttribute('width', '1');
+                  casilla.setAttribute('height', '1');
+                  casilla.setAttribute('color', (x + z) % 2 === 0 ? '#f0d9b5' : '#b58863');
+                  casilla.setAttribute('shadow', 'receive: true');
+                  tablero.appendChild(casilla);
+                }
+              }
+            }
+          });
+        </script>
+        <a-entity crear-tablero></a-entity>
+      </a-entity>
+
+      <!-- Fichas -->
+      <a-entity id="fichas">
+        <script>
+          AFRAME.registerComponent('crear-fichas', {
+            init: function () {
+              const piezas = this.el;
+              const crear = (tipo, color, x, z) => {
+                const grupo = document.createElement('a-entity');
+                grupo.setAttribute('position', `${x} 0.01 ${z}`);
+                grupo.setAttribute('shadow', 'cast: true');
+
+                if (tipo === 'peon') {
+                  grupo.innerHTML = `
+                    <a-cylinder radius="0.15" height="0.3" color="${color}"></a-cylinder>
+                    <a-sphere position="0 0.3 0" radius="0.14" color="${color}"></a-sphere>
+                  `;
+                } else if (tipo === 'torre') {
+                  grupo.innerHTML = `
+                    <a-box position="0 0.2 0" depth="0.3" height="0.4" width="0.3" color="${color}"></a-box>
+                  `;
+                } else if (tipo === 'caballo') {
+                  grupo.innerHTML = `
+                    <a-sphere position="0 0.25 0" radius="0.2" color="${color}" scale="1 1.5 1"></a-sphere>
+                  `;
+                } else if (tipo === 'alfil') {
+                  grupo.innerHTML = `
+                    <a-box position="0 0.25 0" depth="0.2" height="0.5" width="0.2" color="${color}"></a-box>
+                  `;
+                } else if (tipo === 'reina') {
+                  grupo.innerHTML = `
+                    <a-cone position="0 0.25 0" radius-bottom="0.2" radius-top="0" height="0.5" color="${color}" rotation="180 0 0"></a-cone>
+                  `;
+                } else if (tipo === 'rey') {
+                  grupo.innerHTML = `
+                    <a-cone position="0 0.25 0" radius-bottom="0.2" radius-top="0" height="0.5" color="${color}"></a-cone>
+                  `;
+                }
+
+                piezas.appendChild(grupo);
+              };
+
+              const blanco = '#ffffff';
+              const negro = '#222222';
+
+              // Blancas
+              ['torre','caballo','alfil','reina','rey','alfil','caballo','torre'].forEach((tipo,i)=>crear(tipo,blanco,i-3.5,-3.5));
+              for(let i=0;i<8;i++)crear('peon',blanco,i-3.5,-2.5);
+
+              // Negras
+              ['torre','caballo','alfil','reina','rey','alfil','caballo','torre'].forEach((tipo,i)=>crear(tipo,negro,i-3.5,3.5));
+              for(let i=0;i<8;i++)crear('peon',negro,i-3.5,2.5);
+            }
+          });
+        </script>
+        <a-entity crear-fichas></a-entity>
+      </a-entity>
+
+    </a-scene>
+  </body>
+</html>
